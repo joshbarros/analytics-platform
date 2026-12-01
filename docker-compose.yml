@@ -29,7 +29,7 @@ services:
       DB_PASSWORD: analytics
       DB_NAME: analytics
       GH_USER: joshbarros
-    entrypoint: ["bash", "-lc", "python pipelines/github_ingest.py && dbt seed --profiles-dir . && dbt run --profiles-dir . && dbt test --profiles-dir ."]
+    entrypoint: ["bash", "-lc", "python pipelines/github_ingest.py && dbt seed --profiles-dir . && dbt run --profiles-dir . && dbt test --profiles-dir . && python pipelines/export_metrics.py"]
     restart: "no"
 
   metabase:
@@ -50,6 +50,14 @@ services:
       - ./target:/usr/share/nginx/html:ro
     ports:
       - "127.0.0.1:8101:80"
+    restart: unless-stopped
+
+  dashboard:
+    image: nginx:alpine
+    volumes:
+      - ./dashboard:/usr/share/nginx/html:ro
+    ports:
+      - "127.0.0.1:8102:80"
     restart: unless-stopped
 
 volumes:
