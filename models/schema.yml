@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: stg_orders
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: status
+        tests:
+          - accepted_values:
+              values: ['paid', 'refunded', 'pending']
+  - name: stg_customers
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+  - name: dim_customers
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: lifetime_usd
+        tests: [not_null]
+  - name: fct_revenue
+    columns:
+      - name: revenue_usd
+        tests: [not_null]
