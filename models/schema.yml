@@ -1,5 +1,14 @@
 version: 2
 
+sources:
+  - name: raw
+    schema: analytics
+    tables:
+      - name: raw_github_repos
+        columns:
+          - name: full_name
+            tests: [not_null]
+
 models:
   - name: stg_orders
     columns:
@@ -22,4 +31,25 @@ models:
   - name: fct_revenue
     columns:
       - name: revenue_usd
+        tests: [not_null]
+
+  - name: stg_github_repos
+    columns:
+      - name: full_name
+        tests: [unique, not_null]
+  - name: fct_repo_snapshot
+    columns:
+      - name: full_name
+        tests: [unique, not_null]
+      - name: language
+        tests: [not_null]
+  - name: agg_repos_by_language
+    columns:
+      - name: language
+        tests: [unique, not_null]
+      - name: repos
+        tests: [not_null]
+  - name: agg_repo_activity
+    columns:
+      - name: repos_pushed
         tests: [not_null]

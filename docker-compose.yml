@@ -12,9 +12,11 @@ services:
       retries: 20
     volumes:
       - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
 
-  dbt:
-    image: ghcr.io/dbt-labs/dbt-postgres:1.9.latest
+  pipeline:
+    build: .
+    image: analytics-pipeline:local
     depends_on:
       db:
         condition: service_healthy
@@ -26,7 +28,8 @@ services:
       DB_USER: analytics
       DB_PASSWORD: analytics
       DB_NAME: analytics
-    entrypoint: ["bash", "-lc", "dbt seed --profiles-dir . && dbt run --profiles-dir . && dbt test --profiles-dir ."]
+      GH_USER: joshbarros
+    entrypoint: ["bash", "-lc", "python pipelines/github_ingest.py && dbt seed --profiles-dir . && dbt run --profiles-dir . && dbt test --profiles-dir ."]
     restart: "no"
 
   metabase:
@@ -36,8 +39,10 @@ services:
         condition: service_healthy
     environment:
       MB_DB_TYPE: h2
+      JAVA_OPTS: "-Xmx1024m"
     ports:
-      - "3001:3000"
+      - "127.0.0.1:8100:3000"
+    restart: unless-stopped
 
 volumes:
   pgdata:
