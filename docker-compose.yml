@@ -44,5 +44,13 @@ services:
       - "127.0.0.1:8100:3000"
     restart: unless-stopped
 
+  docs:
+    image: nginx:alpine
+    volumes:
+      - ./target:/usr/share/nginx/html:ro
+    ports:
+      - "127.0.0.1:8101:80"
+    restart: unless-stopped
+
 volumes:
   pgdata:
